@@ -3,6 +3,7 @@ import http from 'node:http';
 import { test } from 'node:test';
 import { findBrowser } from '../desktop/browsers.js';
 import { startServer } from '../server/start.js';
+import { findVlc } from '../server/vlc.js';
 
 test('finds a browser that can share a tab', () => {
   const edge = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -25,4 +26,13 @@ test('moves to the next port when taken, and notices a running Synkro', async ()
     app.close();
     other.close();
   }
+});
+
+test('finds VLC on Windows, wherever it was installed', async () => {
+  const env = { ProgramFiles: 'C:\\Program Files', 'ProgramFiles(x86)': 'C:\\Program Files (x86)', Path: 'C:\\tools' };
+  const only = (file) => ({ platform: 'win32', env, exists: (f) => f === file, registry: async () => ['D:\\Media\\VLC\\vlc.exe'] });
+  for (const file of ['C:\\Program Files\\VideoLAN\\VLC\\vlc.exe', 'C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe', 'C:\\tools\\vlc.exe', 'D:\\Media\\VLC\\vlc.exe']) {
+    assert.equal(await findVlc(only(file)), file);
+  }
+  assert.equal(await findVlc(only('nowhere')), null);
 });

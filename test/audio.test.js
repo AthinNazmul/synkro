@@ -82,3 +82,13 @@ test('frames come out when due, and every skipped one is released', async () => 
   queue.clear();
   assert.deepEqual(closed.sort(), [1, 2, 3, 5, 6]);
 });
+
+test('the silent sound that keeps Android awake is a valid, long enough WAV', async () => {
+  const { silence } = await import('../src/lib/lock-screen.js');
+  const bytes = silence();
+  const view = new DataView(bytes.buffer);
+  assert.equal(String.fromCharCode(...bytes.slice(0, 4), ...bytes.slice(8, 12)), 'RIFFWAVE');
+  assert.equal(view.getUint32(4, true), bytes.length - 8);
+  assert.ok(view.getUint32(40, true) / view.getUint32(28, true) > 5);
+  assert.ok(bytes.slice(44).every((v) => v === 128));
+});

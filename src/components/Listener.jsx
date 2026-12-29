@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { Connection } from '../lib/connection.js';
 import { guessDeviceName, listenerId, load, save } from '../lib/device.js';
+import { LockScreen } from '../lib/lock-screen.js';
 import { Player } from '../lib/player.js';
 import { Art } from './Art.jsx';
 import { Calibrate } from './Calibrate.jsx';
@@ -59,6 +60,7 @@ function Room({ code, onDenied }) {
   const [stats, setStats] = useState({ behind: 0, gaps: 0, rtt: null });
   const connection = useRef(null);
   const player = useRef(null);
+  const lockScreen = useRef(null);
   const nameRef = useRef(name);
   nameRef.current = name;
 
@@ -82,6 +84,12 @@ function Room({ code, onDenied }) {
     connection.current = link;
     player.current = sound;
 
+    const lock = LockScreen.needed ? new LockScreen({
+      onPlay: () => sound.start(setAudio),
+      onPause: () => sound.pause(),
+    }) : null;
+    lockScreen.current = lock;
+
     const timer = setInterval(() => {
       const next = { behind: Math.round(sound.stats.behind), gaps: sound.stats.gaps, rtt: link.clock.rtt };
       setStats(next);
@@ -99,11 +107,19 @@ function Room({ code, onDenied }) {
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener('online', wake);
       link.close();
+      lock?.stop();
       sound.stop();
     };
   }, [code]);
 
+  useEffect(() => { lockScreen.current?.describe(room?.live ? room.label : 'Waiting for the host'); }, [room?.live, room?.label]);
+
+  const pause = () => {
+    lockScreen.current?.pause();
+    player.current.pause();
+  };
   const start = async () => {
+    lockScreen.current?.start();
     await player.current.start(setAudio);
     setAudio(player.current.ctx.state);
     connection.current.send({ type: 'stats', playing: true, behind: 0, gaps: 0, rtt: connection.current.clock.rtt ?? 0 });
@@ -159,7 +175,7 @@ function Room({ code, onDenied }) {
         <p>{subtitle}</p>
       </div>
       <Meter player={player.current} />
-      <button className="play" disabled={!room} aria-label={running ? 'Pause' : 'Start listening'} onClick={running ? () => player.current.pause() : start}>
+      <button className="play" disabled={!room} aria-label={running ? 'Pause' : 'Start listening'} onClick={running ? pause : start}>
         {running ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" />}
       </button>
       {running && live && stats.behind > 40 && (
@@ -179,7 +195,11 @@ function Room({ code, onDenied }) {
             <label className="field">Your name, as the host sees it
               <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onBlur={saveName} onKeyDown={(e) => e.key === 'Enter' && e.target.blur()} />
             </label>
-            <p>If sound stops when the phone locks, keep the screen on. On iPhone, turn silent mode off.</p>
+            <p>
+              {LockScreen.needed
+                ? 'If sound stops when the phone locks, open the phone’s Settings, find your browser under Apps, and set its battery use to Unrestricted.'
+                : 'If sound stops when the phone locks, keep the screen on. On iPhone, turn silent mode off.'}
+            </p>
             <small>Round trip {stats.rtt === null ? 'unknown' : `${Math.round(stats.rtt)} ms`}, skips {stats.gaps}, delay {room?.delayMs ?? 0} ms</small>
           </details>
         </>

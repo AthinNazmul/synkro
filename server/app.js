@@ -11,6 +11,7 @@ import { Room, cleanText, now } from './room.js';
 
 const DIST = path.join(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 const HEARTBEAT_MS = 10_000;
+const MAX_MISSED = 3; // locked phones can be slow to answer
 const HELLO_TIMEOUT_MS = 5000;
 const MAX_BAD_CODES = 10; // per address per minute
 
@@ -60,8 +61,8 @@ export async function createApp({ port, dist = DIST, ...roomOptions }) {
     const canHost = mayHost(req);
     let role = null;
     let listenerId = null;
-    ws.alive = true;
-    ws.on('pong', () => { ws.alive = true; });
+    ws.missed = 0;
+    ws.on('pong', () => { ws.missed = 0; });
     ws.on('error', () => {}); // 'close' always follows
     const helloTimer = setTimeout(() => { if (!role) ws.close(); }, HELLO_TIMEOUT_MS);
 
@@ -111,8 +112,8 @@ export async function createApp({ port, dist = DIST, ...roomOptions }) {
 
   const heartbeat = setInterval(() => {
     for (const ws of wss.clients) {
-      if (!ws.alive) { ws.terminate(); continue; }
-      ws.alive = false;
+      if (ws.missed >= MAX_MISSED) { ws.terminate(); continue; }
+      ws.missed += 1;
       ws.ping();
     }
   }, HEARTBEAT_MS);

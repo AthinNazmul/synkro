@@ -31,6 +31,7 @@ export function Host() {
   const [theatre, setTheatre] = useState(false);
   const [tab, setTab] = useState(null);
   const [inputs, setInputs] = useState(null);
+  const [needsVlc, setNeedsVlc] = useState(false);
   const [monitoring, setMonitoring] = useState(false);
   const [blocked, setBlocked] = useState(null);
   const connection = useRef(null);
@@ -189,6 +190,8 @@ export function Host() {
 
   const shareVlc = () => {
     setError(null);
+    setNeedsVlc(!room.vlc);
+    if (!room.vlc) return;
     if (room.system) {
       applyMovieDelay(room.delayMs);
       send({ type: 'start', kind: 'vlc' });
@@ -198,7 +201,7 @@ export function Host() {
       const stream = await pickShared('computer', { mute: true });
       if (!stream) return;
       applyMovieDelay(room.delayMs);
-      await shareStream(stream, 'VLC', 'computer');
+      await shareStream(stream, 'VLC', 'vlc');
       send({ type: 'open-vlc' });
     });
   };
@@ -299,7 +302,7 @@ export function Host() {
   }
   if (!room) return <main className="notice-page"><Logo /><p role="status">Connecting…</p></main>;
 
-  const inVlc = room.source?.kind === 'vlc';
+  const inVlc = Boolean(room.source) && room.art === 'vlc';
   const matched = media || tab || importing || inVlc; // the picture is already matched to the sound
   const struggling = live && room.listeners.some((l) => l.playing && (l.recentGaps || l.behind > 40));
   const seconds = (room.delayMs / 1000).toFixed(2).replace(/0$/, '');
@@ -361,7 +364,26 @@ export function Host() {
           </div>
         )}
 
-        {!live && !matched && !tabOnly && (
+        {!live && !matched && !tabOnly && needsVlc && (
+          <div className="sharing">
+            <Art kind="vlc" />
+            <h1>{room.vlc ? 'VLC is ready' : 'VLC is not installed yet'}</h1>
+            <p>{room.vlc ? 'Synkro found it on this computer.' : 'It is a free player from videolan.org. Install it, then come back here. The Microsoft Store version does not work with Synkro.'}</p>
+            <div className="chips">
+              {room.vlc
+                ? <button className="primary" disabled={busy} onClick={shareVlc}>Open VLC</button>
+                : (
+                  <>
+                    <a className="button" href="https://www.videolan.org/vlc/" target="_blank" rel="noreferrer">Get VLC</a>
+                    <button onClick={() => { setError(null); send({ type: 'find-vlc' }); }}>I have installed it</button>
+                  </>
+                )}
+              <button onClick={() => { setError(null); setNeedsVlc(false); }}>Back</button>
+            </div>
+          </div>
+        )}
+
+        {!live && !matched && !tabOnly && !needsVlc && (
           <>
             <h1>What do you want to share?</h1>
             <div className="tiles">
@@ -372,11 +394,9 @@ export function Host() {
                 <strong>Video or music file</strong><span>Any format</span><Art kind="file" />
                 <input type="file" accept="video/*,audio/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mts,.vob,.rmvb,.divx,.mka,.ape,.dts,.ac3" onChange={(e) => { const [file] = e.target.files; e.target.value = ''; open(file); }} />
               </label>
-              {room.vlc && (
-                <button className="source tint-vlc" disabled={busy} onClick={shareVlc}>
-                  <strong>VLC player</strong><span>With all its subtitle tools</span><Art kind="vlc" />
-                </button>
-              )}
+              <button className="source tint-vlc" disabled={busy} onClick={shareVlc}>
+                <strong>VLC player</strong><span>With all its subtitle tools</span><Art kind="vlc" />
+              </button>
               <button className="source tint-computer" disabled={busy} onClick={shareComputer}>
                 <strong>Everything</strong><span>{room.system || desktop ? 'All sound on this computer' : 'Pick “Entire screen” with system audio'}</span><Art kind="computer" />
               </button>
@@ -402,12 +422,12 @@ export function Host() {
               <p>{{
                 vlc: 'Open any video in the VLC window. Its picture is already matched to the earbuds, and closing VLC ends sharing.',
                 test: 'Everyone should hear a short tune, together.',
-              }[room.source.kind] ?? 'Play something and everyone hears it. Keep this page open.'}</p>
+              }[inVlc ? 'vlc' : room.source.kind] ?? 'Play something and everyone hears it. Keep this page open.'}</p>
               {struggling && room.delayMs < 600 && (
                 <p className="warning">Someone can't keep up. <button className="text" onClick={() => send({ type: 'delay', ms: 600 })}>Use a longer delay</button></p>
               )}
             </div>
-            <PlayerBar {...bar} art={room.art} title={room.label} speaker={inVlc ? speaker : null} />
+            <PlayerBar {...bar} art={room.art} title={room.label} speaker={room.source.kind === 'vlc' ? speaker : null} />
           </>
         )}
 

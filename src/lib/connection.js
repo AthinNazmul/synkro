@@ -18,6 +18,7 @@ export class Connection {
     ws.binaryType = 'arraybuffer';
     this.ws = ws;
     this.lastHeard = performance.now();
+    this.unanswered = null; // when the first ping without any reply was sent
 
     ws.onopen = () => {
       this.clock.reset(); // the server may have restarted with a new clock
@@ -28,6 +29,7 @@ export class Connection {
     ws.onmessage = ({ data }) => {
       const received = performance.now();
       this.lastHeard = received;
+      this.unanswered = null;
       if (typeof data !== 'string') { this.onAudio?.(data, received); return; }
       const msg = JSON.parse(data);
       if (msg.type === 'pong') {
@@ -51,8 +53,11 @@ export class Connection {
 
   ping() {
     clearTimeout(this.pingTimer);
-    if (performance.now() - this.lastHeard > 8000) { this.reconnect(); return; }
-    this.send({ type: 'ping', sent: performance.now() });
+    const now = performance.now();
+    // Silence alone proves nothing: a locked phone may run this only once a minute.
+    if (this.unanswered !== null && now - this.unanswered > 8000) { this.reconnect(); return; }
+    this.unanswered ??= now;
+    this.send({ type: 'ping', sent: now });
     this.pingTimer = setTimeout(() => this.ping(), ++this.pings < FAST_PINGS ? 100 : 2000);
   }
 

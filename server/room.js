@@ -12,7 +12,7 @@ const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const MAX_BUFFERED_BYTES = 200_000; // about one second of audio
 const MAX_LISTENERS = 50;
 const HOST_GRACE_MS = 10_000;
-const BROWSER_ART = ['tab', 'file', 'mic', 'computer'];
+const BROWSER_ART = ['tab', 'file', 'mic', 'computer', 'vlc'];
 const DELAYS = { min: 80, max: 2000, initial: 300 };
 
 export const now = () => performance.now();
@@ -51,7 +51,7 @@ export class Room {
 
   async init() {
     this.system = await this.support();
-    this.vlc = findVlc();
+    this.vlc = await findVlc();
   }
 
   // ---- state ----------------------------------------------------------------
@@ -197,6 +197,8 @@ export class Room {
     const capture = this.capture;
     this.capture = null;
     this.source = null;
+    this.player?.kill();
+    this.player = null;
     await capture?.stop();
   }
 
@@ -241,10 +243,15 @@ export class Room {
       case 'open-vlc': // where Synkro cannot capture VLC itself, the browser shares its sound
         if (this.vlc) {
           const stream = this.streamId;
-          launchVlc(this.vlc, this.delayMs)
+          this.player = launchVlc(this.vlc, this.delayMs)
             .on('error', () => send(ws, { type: 'error', message: 'VLC could not be opened.' }))
             .on('exit', () => { if (stream === this.streamId && this.source) this.stop(); });
         }
+        break;
+      case 'find-vlc': // it may have been installed since Synkro started
+        this.vlc = await findVlc();
+        if (!this.vlc) send(ws, { type: 'error', message: 'VLC was not found yet. Finish installing it, then try again.' });
+        await this.updateHost();
         break;
       case 'delay':
         if (Number.isFinite(msg.ms)) {

@@ -1,6 +1,6 @@
 {
   "name": "synkro",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Play your computer's sound on everyone's phone and earbuds, in sync, over local Wi-Fi.",
   "type": "module",
   "main": "server/app.js",
