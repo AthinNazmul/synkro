@@ -1,0 +1,13 @@
+{
+  "name": "synkro-desktop-build",
+  "private": true,
+  "description": "Builds the Synkro installers. See ../README.md.",
+  "type": "module",
+  "scripts": {
+    "linux": "node build.js linux",
+    "windows": "node build.js windows"
+  },
+  "devDependencies": {
+    "electron-builder": "^26.18.0"
+  }
+}

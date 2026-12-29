@@ -1,0 +1,32 @@
+appId: app.synkro.desktop
+productName: Synkro
+electronVersion: 45.8.2
+copyright: Copyright © 2026 Nazmul Hasan Athin
+directories: { app: build/app, output: ../release, buildResources: build/resources }
+npmRebuild: false
+publish: null
+electronLanguages: [en, en-US]
+extraResources:
+  - { from: ../LICENSE, to: LICENSE.txt }
+  - { from: ../THIRD-PARTY.md, to: THIRD-PARTY.md }
+  - { from: 'build/ffmpeg/${os}', to: ffmpeg }
+toolsets: { appimage: 1.0.3 }
+linux:
+  target: [deb, AppImage]
+  category: AudioVideo
+  synopsis: Share your computer's sound with everyone's earbuds
+  artifactName: Synkro-linux-${arch}.${ext} # no version: the website links to the latest release by name
+  executableName: synkro
+  syncDesktopName: true
+  maintainer: Nazmul Hasan Athin <152802250+AthinNazmul@users.noreply.github.com>
+deb:
+  # pulseaudio-utils is what records the computer's sound; it works with PipeWire too.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, pulseaudio-utils]
+win:
+  target: [nsis]
+  artifactName: Synkro-Setup.${ext}
+nsis:
+  oneClick: true
+  perMachine: true # the firewall rule needs administrator rights
+  include: installer.nsh
+  differentialPackage: false

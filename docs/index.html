@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synkro</title>
+<meta name="description" content="Play your computer's sound on everyone's own earbuds, in sync, over your Wi-Fi. Free for Windows and Linux.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Synkro">
+<meta property="og:description" content="Play your computer's sound on everyone's own earbuds, in sync, over your Wi-Fi.">
+<meta property="og:image" content="https://athinnazmul.github.io/synkro/dashboard.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: Figtree; src: url(figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+:root { color-scheme: dark; --muted: #b3b3b3; --accent: #ff6b4f; }
+* { box-sizing: border-box; margin: 0; min-width: 0; }
+body { background: #000; color: #fff; font: 17px/1.55 Figtree, system-ui, sans-serif; overflow-x: clip; }
+header, section, footer { padding-inline: max(5vw, calc(50vw - 580px)); }
+header { display: flex; align-items: center; justify-content: space-between; padding-block: 20px; }
+.logo { display: inline-flex; align-items: center; gap: .5rem; font-size: 1.35rem; font-weight: 850; letter-spacing: -.04em; }
+.logo svg { height: 1.8rem; fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.logo path + path { stroke: var(--accent); }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.25rem); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; max-width: 15em; text-wrap: balance; }
+h2 { font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 1.5rem; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p { color: var(--muted); max-width: 38em; }
+section { padding-block: clamp(40px, 6vw, 76px); }
+.hero { padding-top: clamp(28px, 4vw, 52px); }
+.hero > p { font-size: 1.15rem; margin: 1rem 0 1.6rem; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.button { display: inline-flex; align-items: center; min-height: 52px; padding: 0 1.6rem; border-radius: 99px; background: #fff; color: #000; font-weight: 700; text-decoration: none; }
+.button:hover { background: #e6e6e6; }
+.get small { color: var(--muted); font-size: .9rem; }
+.shots { position: relative; margin-top: clamp(32px, 5vw, 56px); padding-right: 11%; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid #333; border-radius: 12px; }
+.shots .phone { position: absolute; right: 0; bottom: -6%; width: 23%; border: 5px solid #333; border-radius: 22px; box-shadow: 0 16px 50px #000; }
+.panel { background: #121212; }
+ol, .sources { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; counter-reset: step; }
+ol h3::before { counter-increment: step; content: counter(step) '. '; }
+.sources { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.sources li { border-radius: 8px; padding: 1rem 1.1rem 1.4rem; min-height: 10rem; }
+.sources p { color: #fff; font-size: .95rem; line-height: 1.4; margin-top: .3rem; }
+.files { display: grid; }
+.files a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: 1rem 0; border-top: 1px solid #333; text-decoration: none; }
+.files a:hover strong { text-decoration: underline; }
+.files span { color: var(--muted); }
+.files + p { margin-top: 1rem; font-size: .95rem; }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+dt { font-weight: 700; }
+dd { margin: .2rem 0 0; color: var(--muted); }
+footer { padding-block: 28px 40px; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--muted); font-size: .92rem; border-top: 1px solid #222; }
+@media (max-width: 800px) {
+  ol, dl { grid-template-columns: minmax(0, 1fr); }
+  .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shots { padding-right: 6%; }
+  .shots .phone { width: 27%; border-width: 3px; border-radius: 14px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">
+    <svg viewBox="9 5 46 54" aria-hidden="true"><path d="M47 11.5H25.5A10.5 10.5 0 0 0 18 29.4L26.5 37.5"/><path d="M47 11.5H25.5A10.5 10.5 0 0 0 18 29.4L26.5 37.5" transform="rotate(180 32 32)"/></svg>
+    Synkro
+  </span>
+  <a href="https://github.com/AthinNazmul/synkro">Source code</a>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Play one computer's sound on everyone's own earbuds</h1>
+  <p>Watch a film together without speakers. Friends scan a code with their phones and hear it in sync, over your Wi-Fi. They install nothing.</p>
+  <div class="get">
+    <a class="button" id="get" href="#download">Download Synkro</a>
+    <small id="note">Free, for Windows and Linux</small>
+  </div>
+  <div class="shots">
+    <img src="dashboard.png" width="2400" height="1600" alt="The Synkro app on a computer: a QR code to join, and tiles to share a browser tab, a file, VLC or everything.">
+    <img class="phone" src="phone.png" width="780" height="1400" alt="A phone listening to Synkro, with a volume control.">
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <ol>
+    <li><h3>Open Synkro on your computer</h3><p>It shows a QR code. Everyone needs to be on the same Wi-Fi; a phone hotspot works too.</p></li>
+    <li><h3>Friends scan the code</h3><p>Synkro opens in their phone's browser. They put their earbuds in and tap once.</p></li>
+    <li><h3>Choose what to play</h3><p>Synkro holds the picture back a moment, so lips match the sound in everyone's ears.</p></li>
+  </ol>
+</section>
+
+<section class="panel">
+  <h2>What you can share</h2>
+  <ul class="sources">
+    <li style="background:#c23b2a"><h3>A browser tab</h3><p>YouTube and most websites. Needs Chrome or Edge.</p></li>
+    <li style="background:#2558c9"><h3>A video or music file</h3><p>MP4, MKV, AVI and more, with subtitles.</p></li>
+    <li style="background:#a85a00"><h3>VLC</h3><p>Use VLC's own player and subtitle tools.</p></li>
+    <li style="background:#0c6e5d"><h3>Everything</h3><p>All the sound your computer makes.</p></li>
+  </ul>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <div class="files">
+    <a href="https://github.com/AthinNazmul/synkro/releases/latest/download/Synkro-Setup.exe"><strong>Windows 10 or 11</strong><span>Installer, .exe</span></a>
+    <a href="https://github.com/AthinNazmul/synkro/releases/latest/download/Synkro-linux-amd64.deb"><strong>Ubuntu, Debian or Mint</strong><span>Package, .deb</span></a>
+    <a href="https://github.com/AthinNazmul/synkro/releases/latest/download/Synkro-linux-x86_64.AppImage"><strong>Other Linux</strong><span>AppImage</span></a>
+  </div>
+  <p>Each is about 130 MB, for 64-bit Intel or AMD computers. Windows may warn about an unknown publisher, because the installer isn't signed yet.</p>
+</section>
+
+<section class="panel">
+  <h2>Good to know</h2>
+  <dl>
+    <div><dt>Is it private?</dt><dd>Sound goes straight from your computer to the phones and never leaves your network. It isn't encrypted, so use Wi-Fi you trust.</dd></div>
+    <div><dt>Bluetooth earbuds a little late?</dt><dd>Tap “Match my earbuds” on the phone once. It remembers the setting.</dd></div>
+    <div><dt>Does the phone's screen have to stay on?</dt><dd>It's best. Many phones, iPhones especially, stop the sound when locked.</dd></div>
+    <div><dt>Does it work with Netflix?</dt><dd>Often not. Copy-protected services may show a black picture or refuse to be shared.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 Nazmul Hasan Athin</span>
+  <a href="https://github.com/AthinNazmul/synkro/issues">Contact or report a problem</a>
+  <a href="https://github.com/AthinNazmul/synkro/blob/main/LICENSE">MIT licence</a>
+  <a href="https://github.com/AthinNazmul/synkro/blob/main/THIRD-PARTY.md">Included software</a>
+</footer>
+<script>
+{
+  const agent = navigator.userAgent;
+  const button = document.getElementById('get');
+  const note = document.getElementById('note');
+  const files = 'https://github.com/AthinNazmul/synkro/releases/latest/download/';
+  if (/Android|iPhone|iPad/.test(agent)) note.textContent = 'Install it on a Windows or Linux computer. Phones need nothing.';
+  else if (/Windows/.test(agent)) { button.href = files + 'Synkro-Setup.exe'; button.textContent = 'Download for Windows'; note.innerHTML = 'Free. <a href="#download">Other downloads</a>'; }
+  else if (/Macintosh/.test(agent)) note.textContent = 'For Windows and Linux. There is no Mac installer yet.';
+}
+</script>
+</body>
+</html>
