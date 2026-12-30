@@ -46,7 +46,7 @@ ol h3::before { counter-increment: step; content: counter(step) '. '; }
 .files a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: 1rem 0; border-top: 1px solid #333; text-decoration: none; }
 .files a:hover strong { text-decoration: underline; }
 .files span { color: var(--muted); }
-.files + p { margin-top: 1rem; font-size: .95rem; }
+.files ~ p { margin-top: 1rem; font-size: .95rem; }
 dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
 dt { font-weight: 700; }
 dd { margin: .2rem 0 0; color: var(--muted); }
@@ -108,6 +108,7 @@ footer { padding-block: 28px 40px; display: flex; flex-wrap: wrap; gap: .5rem 1.
     <a href="https://github.com/AthinNazmul/synkro/releases/latest/download/Synkro-linux-x86_64.AppImage"><strong>Other Linux</strong><span>AppImage</span></a>
   </div>
   <p>Each is about 130 MB, for 64-bit Intel or AMD computers. Windows may warn about an unknown publisher, because the installer isn't signed yet.</p>
+  <p id="count" hidden></p>
 </section>
 
 <section class="panel">
@@ -136,6 +137,20 @@ footer { padding-block: 28px 40px; display: flex; flex-wrap: wrap; gap: .5rem 1.
   if (/Android|iPhone|iPad/.test(agent)) note.textContent = 'Install it on a Windows or Linux computer. Phones need nothing.';
   else if (/Windows/.test(agent)) { button.href = files + 'Synkro-Setup.exe'; button.textContent = 'Download for Windows'; note.innerHTML = 'Free. <a href="#download">Other downloads</a>'; }
   else if (/Macintosh/.test(agent)) note.textContent = 'For Windows and Linux. There is no Mac installer yet.';
+
+  // GitHub counts the downloads. If it can't be reached, the line stays hidden.
+  fetch('https://api.github.com/repos/AthinNazmul/synkro/releases?per_page=100')
+    .then((reply) => reply.ok ? reply.json() : [])
+    .then((releases) => {
+      const total = releases.flatMap((release) => release.assets)
+        .filter((file) => /\.(exe|deb|AppImage)$/.test(file.name))
+        .reduce((sum, file) => sum + file.download_count, 0);
+      if (!total) return;
+      const count = document.getElementById('count');
+      count.textContent = `Downloaded ${total.toLocaleString('en')} ${total === 1 ? 'time' : 'times'} so far.`;
+      count.hidden = false;
+    })
+    .catch(() => {});
 }
 </script>
 </body>
